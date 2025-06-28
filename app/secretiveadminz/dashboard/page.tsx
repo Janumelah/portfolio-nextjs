@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import {
   onAuthStateChanged,
-  signOut
+  signOut,
+  User
 } from 'firebase/auth';
 import {
   collection,
@@ -24,13 +25,32 @@ import 'aos/dist/aos.css';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+// ==== Type Definitions ====
+type Article = {
+  id: string;
+  title: string;
+  content: string;
+  author: string;
+  createdAt: Timestamp;
+};
+
+type Pesan = {
+  id: string;
+  nama: string;
+  email: string;
+  subjek: string;
+  pesan: string;
+  dibuat?: { seconds: number };
+};
+
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Artikel
-  const [articles, setArticles] = useState<any[]>([]);
+  const [articles, setArticles] = useState<Article[]>([]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
@@ -45,12 +65,13 @@ export default function AdminDashboardPage() {
   const [newSection, setNewSection] = useState('');
 
   // Pesan
-  const [pesanList, setPesanList] = useState<any[]>([]);
-  const [editPesan, setEditPesan] = useState<any>(null);
+  const [pesanList, setPesanList] = useState<Pesan[]>([]);
+  const [editPesan, setEditPesan] = useState<Pesan | null>(null);
   const [editedMessage, setEditedMessage] = useState('');
 
   const [activeTab, setActiveTab] = useState<'artikel' | 'home' | 'pesan'>('artikel');
 
+  // Auth
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
 
@@ -66,24 +87,23 @@ export default function AdminDashboardPage() {
     return () => unsubscribe();
   }, [router]);
 
+  // Fetch Data
   const fetchArticles = async () => {
-    const querySnapshot = await getDocs(collection(db, 'articles'));
-    const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const snapshot = await getDocs(collection(db, 'articles'));
+    const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Article[];
     setArticles(data);
   };
 
   const fetchPesan = async () => {
-    const querySnapshot = await getDocs(collection(db, 'pesan'));
-    const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const snapshot = await getDocs(collection(db, 'pesan'));
+    const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Pesan[];
     setPesanList(data);
   };
 
   const fetchHomeSections = async () => {
-    const querySnapshot = await getDocs(collection(db, 'home'));
+    const snapshot = await getDocs(collection(db, 'home'));
     const sections: string[] = [];
-    querySnapshot.forEach((doc) => {
-      sections.push(doc.id);
-    });
+    snapshot.forEach(doc => sections.push(doc.id));
     setHomeSections(sections);
     if (!selectedSection && sections.length > 0) {
       setSelectedSection(sections[0]);
@@ -118,7 +138,7 @@ export default function AdminDashboardPage() {
     }
   }, [selectedSection]);
 
-  // === Artikel ===
+  // Artikel Handlers
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -143,19 +163,19 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleEdit = (article: Article) => {
+    setEditId(article.id);
+    setTitle(article.title);
+    setContent(article.content);
+  };
+
   const handleDelete = async (id: string) => {
     await deleteDoc(doc(db, 'articles', id));
     toast.success('Artikel dihapus.');
     fetchArticles();
   };
 
-  const handleEdit = (article: any) => {
-    setEditId(article.id);
-    setTitle(article.title);
-    setContent(article.content);
-  };
-
-  // === Home Section ===
+  // Home Handlers
   const handleAddHomeItem = async () => {
     if (!newItem.trim()) return;
     try {
@@ -236,7 +256,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // === Pesan ===
+  // Pesan Handlers
   const handleDeletePesan = async (id: string) => {
     await deleteDoc(doc(db, 'pesan', id));
     toast.success('Pesan dihapus.');
@@ -384,7 +404,11 @@ export default function AdminDashboardPage() {
                     ) : (
                       <p className="text-sm text-gray-700 mt-1">{pesan.pesan}</p>
                     )}
-                    <p className="text-xs text-gray-400">{new Date(pesan.dibuat?.seconds * 1000).toLocaleString()}</p>
+                    <p className="text-xs text-gray-400">
+                      {pesan.dibuat?.seconds
+                        ? new Date(pesan.dibuat.seconds * 1000).toLocaleString()
+                        : 'Waktu tidak tersedia'}
+                    </p>
                     <div className="flex justify-end space-x-3 text-sm mt-1">
                       <button onClick={() => { setEditPesan(pesan); setEditedMessage(pesan.pesan); }} className="text-blue-500 hover:underline">Edit</button>
                       <button onClick={() => handleDeletePesan(pesan.id)} className="text-red-500 hover:underline">Hapus</button>
