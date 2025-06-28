@@ -1,26 +1,56 @@
+/* app/globals.css */
+
+@import "aos/dist/aos.css";
 @import "tailwindcss";
 
+/* 🌸 Variabel warna dan font */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --background: #fff1f5; /* Soft pink latar */
+  --foreground: #701a75; /* Dark magenta/pink */
+  --font-sans: var(--font-signika); /* 🔁 Ganti dari geist/poppins ke signika */
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ✨ Global reset dan tampilan */
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  margin: 0;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-signika), sans-serif; /* 🔁 Ubah ke Signika */
+  line-height: 1.6;
+}
+
+/* 🌸 Hyperlink */
+a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* ✨ Smooth form element & input */
+input,
+textarea,
+button {
+  font-family: inherit;
+  outline: none;
+  transition: all 0.2s ease-in-out;
+}
+
+/* ✅ Scrollbar cantik */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #f472b6; /* Tailwind pink-400 */
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: #ffe4e6; /* Tailwind pink-100 */
 }
