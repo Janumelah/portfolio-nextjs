@@ -60,7 +60,7 @@ export default function HomePage() {
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-center gap-10 md:gap-24 w-full max-w-5xl">
           <div className="flex-shrink-0" data-aos="fade-down">
             <img
-              src="/images/meeeee.png"
+              src="/images/meee.jpg"
               alt="My Photo"
               className="w-52 h-52 md:w-56 md:h-66 rounded-full object-cover border-4 border-white shadow-xl"
             />
