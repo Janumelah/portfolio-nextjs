@@ -13,6 +13,7 @@ export default function ArticleSlugPage() {
     title: string;
     author?: string;
     content: string;
+    image?: string;
     createdAt?: string;
   } | null>(null);
 
@@ -43,6 +44,7 @@ export default function ArticleSlugPage() {
           author: data.author,
           content: data.content,
           createdAt: formattedDate,
+          image: data.image,
         });
       }
     };
@@ -62,6 +64,14 @@ export default function ArticleSlugPage() {
           Ditulis oleh {artikel.author || 'Anonim'} • {artikel.createdAt || 'Tanggal tidak tersedia'}
         </p>
       </div>
+
+      {artikel.image && (
+        <img
+          src={artikel.image}
+          alt={artikel.title}
+          className="w-full max-w-3xl mx-auto rounded-xl shadow mb-8"
+        />
+      )}
 
       <div
         data-aos="fade-up"

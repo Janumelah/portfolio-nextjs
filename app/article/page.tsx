@@ -11,6 +11,7 @@ interface Article {
   id: string;
   title: string;
   content: string;
+  image?: string;
 }
 
 export default function ArticlePage() {
@@ -58,6 +59,13 @@ export default function ArticlePage() {
               key={article.id}
               className="bg-white border border-pink-200 rounded-2xl shadow-lg p-6 md:p-8 space-y-4 transition hover:shadow-xl"
             >
+              {article.image && (
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  className="w-full h-64 object-cover rounded-xl mb-4"
+                />
+              )}
               <h2 className="text-2xl font-semibold text-pink-800 mb-2">{article.title}</h2>
               <p className="text-pink-800 text-base leading-relaxed">
                 {article.content.slice(0, 150)}...
