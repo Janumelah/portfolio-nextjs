@@ -60,7 +60,6 @@ export default function AdminDashboardPage() {
   // ✅ Tambahan untuk Cloudinary image:
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [fileName, setFileName] = useState('tidak ada file');
 
   // Home Section
   const [homeSections, setHomeSections] = useState<string[]>([]);
