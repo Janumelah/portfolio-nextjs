@@ -23,6 +23,7 @@ import {
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { ToastContainer, toast } from 'react-toastify';
+import { uploadToCloudinary } from '@/lib/cloudinary';
 import 'react-toastify/dist/ReactToastify.css';
 
 // ==== Type Definitions ====
@@ -31,6 +32,7 @@ type Article = {
   title: string;
   content: string;
   author: string;
+  image: string;
   createdAt: Timestamp;
 };
 
@@ -54,6 +56,11 @@ export default function AdminDashboardPage() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
+
+  // ✅ Tambahan untuk Cloudinary image:
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [fileName, setFileName] = useState('tidak ada file');
 
   // Home Section
   const [homeSections, setHomeSections] = useState<string[]>([]);
@@ -142,8 +149,19 @@ export default function AdminDashboardPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      let imageUrl = '';
+
+      // Upload gambar jika ada file baru
+      if (imageFile) {
+        imageUrl = await uploadToCloudinary(imageFile);
+      }
+
       if (editId) {
-        await updateDoc(doc(db, 'articles', editId), { title, content });
+        await updateDoc(doc(db, 'articles', editId), {
+          title,
+          content,
+          ...(imageUrl && { image: imageUrl }) // hanya update image jika user upload gambar baru
+        });
         toast.success('Artikel diperbarui!');
         setEditId(null);
       } else {
@@ -151,14 +169,19 @@ export default function AdminDashboardPage() {
           title,
           content,
           author: 'Admin Miaw',
+          image: imageUrl,
           createdAt: Timestamp.now()
         });
         toast.success('Artikel berhasil dibuat!');
       }
+
       setTitle('');
       setContent('');
+      setImageFile(null);
+      setImagePreview(null);
       fetchArticles();
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast.error('Gagal menyimpan artikel.');
     }
   };
@@ -167,6 +190,7 @@ export default function AdminDashboardPage() {
     setEditId(article.id);
     setTitle(article.title);
     setContent(article.content);
+    setImagePreview(article.image || null); // agar gambar lama terlihat saat edit
   };
 
   const handleDelete = async (id: string) => {
@@ -323,14 +347,62 @@ export default function AdminDashboardPage() {
           <>
             <h2 className="text-2xl font-bold mt-8 underline">Manage Konten Artikel:</h2>
             <form onSubmit={handleSubmit} className="space-y-4 bg-pink-50 p-4 rounded shadow">
-              <input type="text" placeholder="Judul Artikel" value={title} onChange={e => setTitle(e.target.value)} className="w-full p-2 border rounded" />
-              <textarea placeholder="Isi Artikel" value={content} onChange={e => setContent(e.target.value)} className="w-full p-2 border rounded" />
-              <button type="submit" className="bg-pink-500 text-white px-4 py-2 rounded hover:bg-pink-600">{editId ? 'Update Artikel' : 'Buat Artikel'}</button>
+              <input
+                type="text"
+                placeholder="Judul Artikel"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                className="w-full p-2 border rounded"
+              />
+
+              <textarea
+                placeholder="Isi Artikel"
+                value={content}
+                onChange={e => setContent(e.target.value)}
+                className="w-full p-2 border rounded"
+              />
+
+              {/* === Tambahan Input Upload Gambar === */}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setImageFile(file);
+                    setImagePreview(URL.createObjectURL(file));
+                  }
+                }}
+                className="w-full p-2 border rounded"
+              />
+
+              {imagePreview && (
+                <img
+                  src={imagePreview}
+                  alt="Preview"
+                  className="w-full h-48 object-cover rounded"
+                />
+              )}
+              {/* === End Tambahan === */}
+
+              <button
+                type="submit"
+                className="bg-pink-500 text-white px-4 py-2 rounded hover:bg-pink-600"
+              >
+                {editId ? 'Update Artikel' : 'Buat Artikel'}
+              </button>
             </form>
 
             <div className="grid gap-4 sm:grid-cols-2">
             {articles.map(article => (
               <div key={article.id} className="bg-white border rounded p-4 shadow">
+                {article.image && (
+                  <img
+                    src={article.image}
+                    alt={article.title}
+                    className="w-full h-40 object-cover rounded mb-2"
+                  />
+                )}
                 <h3 className="text-lg font-bold text-pink-700">{article.title}</h3>
                 <p className="text-sm text-gray-700 mt-2">{article.content}</p>
                 <div className="flex justify-end space-x-3 mt-4 text-sm">
