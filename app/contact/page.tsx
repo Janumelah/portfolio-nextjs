@@ -77,9 +77,9 @@ export default function ContactPage() {
           <div data-aos="fade-up" className="space-y-4">
             <h2 className="text-2xl font-semibold text-pink-800">Sosial Media</h2>
             <div className="space-y-2 text-pink-700 font-medium">
-              <p>🐱 Instagram: <span>@janumelah</span></p>
-              <p>🐱 GitHub: <span className="underline">github.com/Janumelah</span></p>
-              <p>🐱 Email: <span>janumelah@gmail.com</span></p>
+              <p>📨 Instagram: <span>@janumelah</span></p>
+              <p>📨 GitHub: <span className="underline">github.com/Janumelah</span></p>
+              <p>📨 Email: <span>janumelah@gmail.com</span></p>
             </div>
           </div>
 

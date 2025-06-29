@@ -12,6 +12,7 @@
     "@supabase/supabase-js": "^2.50.2",
     "aos": "^2.3.4",
     "cloudinary": "^2.7.0",
+    "axios": "^1.10.0",
     "firebase": "^11.9.1",
     "lucide-react": "^0.523.0",
     "mongodb": "^6.17.0",

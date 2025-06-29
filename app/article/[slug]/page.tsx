@@ -27,7 +27,6 @@ export default function ArticleSlugPage() {
       if (docSnap.exists()) {
         const data = docSnap.data();
 
-        // Ambil tanggal dari createdAt jika ada, atau dari field 'year' jika tidak ada
         let formattedDate = 'Tanggal tidak tersedia';
         if (data.createdAt?.toDate) {
           formattedDate = data.createdAt.toDate().toLocaleDateString('id-ID', {
@@ -36,15 +35,15 @@ export default function ArticleSlugPage() {
             year: 'numeric',
           });
         } else if (data.year) {
-          formattedDate = data.year; // Misalnya: "Mei 5, 2025"
+          formattedDate = data.year;
         }
 
         setArtikel({
           title: data.title,
           author: data.author,
           content: data.content,
+          image: data.image || '', // ✅ Ambil gambar dari data Firestore
           createdAt: formattedDate,
-          image: data.image,
         });
       }
     };
@@ -65,12 +64,15 @@ export default function ArticleSlugPage() {
         </p>
       </div>
 
+      {/* ✅ Tambahkan gambar artikel jika tersedia */}
       {artikel.image && (
-        <img
-          src={artikel.image}
-          alt={artikel.title}
-          className="w-full max-w-3xl mx-auto rounded-xl shadow mb-8"
-        />
+        <div data-aos="zoom-in" className="max-w-3xl mx-auto mb-10">
+          <img
+            src={artikel.image}
+            alt={artikel.title}
+            className="w-full h-72 object-cover rounded-lg shadow"
+          />
+        </div>
       )}
 
       <div
